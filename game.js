@@ -98,9 +98,13 @@
   });
   const postScene = new T.Scene(), postCam = new T.Camera();
   postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), post));
-  let baseFov = 68, frontAngle = 0.42, zoneSize = 0.36;
+  let baseFov = 68, frontAngle = 0.42, zoneSize = 0.36, scale = 1;
   function resize() {
-    const small = Math.min(innerWidth, innerHeight);
+    const w = innerWidth, h = innerHeight, small = Math.min(w, h);
+    // Every size in style.css is in rem, so this one number fits the text and controls to the screen. 1 = the screen it was drawn for.
+    scale = !touch ? clamp(Math.min(w / 1280, h / 720), 0.65, 4)
+      : clamp(w > h ? Math.min(w / 844, h / 390) : Math.min(w / 390, h / 700), 0.82, 1.5);      // fingers do not grow or shrink with the screen
+    document.documentElement.style.fontSize = `${16 * scale}px`;
     const px = (touch ? Math.max(1, small / 250) : Math.max(2, Math.round(small / 270))) * coarser;
     W = Math.ceil(innerWidth / px); H = Math.ceil(innerHeight / px);
     renderer.setSize(W, H, false); target.setSize(W, H);
@@ -113,6 +117,7 @@
     zoneSize = RULES.zone * Math.min(1, camera.aspect * 1.4);
   }
   addEventListener('resize', resize); resize();
+  addEventListener('orientationchange', () => setTimeout(resize, 300));      // some phones report the new size late
 
   // ---------------------------------------------------------------- Models (noses point along -Z)
   const mat = (color, glow) => glow ? new T.MeshBasicMaterial({ color, fog: false }) : new T.MeshLambertMaterial({ color, flatShading: true });
@@ -938,7 +943,7 @@
     reset(); input.gx = input.gy = 0; input.missile = input.roll = false; $('pops').replaceChildren(); setMode('play'); say(SECTORS[0].name, 2);
     $('go').blur();
   }
-  const pause = () => { if (mode === 'play' && !S.dead) showPanel('pause', 'Paused', 'The outlaws are waiting politely.', 'Resume'); };
+  const pause = () => { if (mode === 'play' && !S.dead) showPanel('pause', 'Paused', 'The outlaws are waiting politely.', 'Resume', `Score so far: ${Math.floor(S.score).toLocaleString('en')}`); };
   $('go').addEventListener('click', launch);
 
   const held = new Set();
@@ -984,12 +989,12 @@
   addEventListener('gesturestart', e => e.preventDefault());
 
   function moveStick(x, y) {
-    let dx = (x - sx) / REACH, dy = (y - sy) / REACH; const len = Math.hypot(dx, dy);
+    let dx = (x - sx) / REACH / scale, dy = (y - sy) / REACH / scale; const len = Math.hypot(dx, dy);
     if (len > 1) {                                           // the joystick follows a thumb that slides past its edge
-      dx /= len; dy /= len; sx = x - dx * REACH; sy = y - dy * REACH;
+      dx /= len; dy /= len; sx = x - dx * REACH * scale; sy = y - dy * REACH * scale;
       $('stick').style.left = `${sx}px`; $('stick').style.top = `${sy}px`;
     }
-    $('knob').style.transform = `translate(${dx * REACH}px, ${dy * REACH}px)`;
+    $('knob').style.transform = `translate(${dx * REACH * scale}px, ${dy * REACH * scale}px)`;
     const push = Math.min(1, len) < 0.14 ? 0 : 1;            // small dead spot in the middle
     input.stick.set(dx * push, -dy * push, 0); keysChanged();
   }
@@ -1003,7 +1008,7 @@
     if (mode !== 'play' || stickFinger !== null || e.pointerType === 'mouse') return;
     stickFinger = e.pointerId; $('stickarea').setPointerCapture(e.pointerId);
     // The joystick appears under the thumb, wherever it lands.
-    sx = Math.max(e.clientX, 44); sy = Math.min(e.clientY, innerHeight - 44);
+    sx = Math.max(e.clientX, 44 * scale); sy = Math.min(e.clientY, innerHeight - 44 * scale);
     $('stick').style.left = `${sx}px`; $('stick').style.top = `${sy}px`; moveStick(e.clientX, e.clientY);
   });
   $('stickarea').addEventListener('pointermove', e => { if (e.pointerId === stickFinger) moveStick(e.clientX, e.clientY); });
