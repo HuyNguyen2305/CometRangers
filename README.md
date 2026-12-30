@@ -49,6 +49,8 @@ Every 2,500 points the ship gets faster, the asteroids get denser and the outlaw
 
 Hold it sideways. Touch anywhere on the left half and the joystick jumps to your thumb and follows it. The white ring on Roll and Boost shows how charged they are.
 
+Launching fills the whole screen where the browser allows it. The button beside Pause turns full screen on and off. If your browser doesn't offer it, as on many iPhones, choose **Add to Home Screen** from the Share menu and start the game from its icon.
+
 ![Phone controls: a small see-through joystick on the left, and four small buttons around Fire on the right](docs/phone.png)
 
 ## How to run it

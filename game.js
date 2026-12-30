@@ -1019,11 +1019,31 @@
     const b = pressed.get(e.pointerId);
     if (b) { pressed.delete(e.pointerId); b.classList.remove('down'); held.delete(b.dataset.do); keysChanged(); }
   });
-  // Ask for the whole screen, sideways. Phones that do not allow it just carry on.
-  async function goWide() {
-    if (!touch || document.fullscreenElement) return;
-    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch { /* not available here */ }
+  // Full screen. Launching on a phone asks for it, and the buttons switch it on and off.
+  // iPhones may not offer it to web pages; there the game can be added to the home screen, which opens it without browser bars.
+  const page = document.documentElement, askFull = page.requestFullscreen || page.webkitRequestFullscreen;
+  const canFull = !!askFull && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const fullNow = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const fromHome = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  let wantFull = true;
+  async function goFull() {
+    try { await askFull.call(page, { navigationUI: 'hide' }); } catch { return false; }
+    try { await screen.orientation.lock('landscape'); } catch { /* the phone keeps its own rotation */ }
+    return true;
   }
+  function goWide() { if (touch && wantFull && canFull && !fullNow() && !fromHome) goFull(); }
+  async function switchFull() {
+    if (fullNow()) { wantFull = false; (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    wantFull = true;
+    if (!canFull || !await goFull()) { pause(); document.body.classList.add('help'); }
+  }
+  function fullLabel() { document.body.classList.toggle('full', fullNow()); $('fullbtn').textContent = fullNow() ? 'Exit full screen' : 'Full screen'; resize(); }
+  for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, fullLabel);
+  if (fromHome && !fullNow()) document.body.classList.add('fromhome');
+  $('fullbtn').addEventListener('click', switchFull);
+  // Lifting the finger, not pressing down, is what browsers accept as a request for full screen.
+  $('tfull').addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') switchFull(); });
+  $('gotit').addEventListener('click', () => document.body.classList.remove('help'));
   const upright = matchMedia('(orientation: portrait)');
   let uprightOk = false;
   function checkTurn() {

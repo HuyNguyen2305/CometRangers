@@ -2,11 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Comet Rangers</title>
 <meta name="claude:search" content="Comet Rangers is an endless 3D space shooter in a chunky, pixelated retro style. On a computer or a phone, the player flies a ranger ship through asteroid fields, chases outlaw spacecraft, fires auto-targeting lasers and homing missiles, dodges boss attacks, and tries to beat their best score as the galaxy gets faster and deadlier. Similar to classic arcade space combat games.">
 <meta name="description" content="Endless retro 3D space chase. Plays in the browser, no login.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Comet Rangers">
 <meta name="theme-color" content="#2a0f1c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Comet Rangers">
@@ -45,6 +51,7 @@
   <button type="button" data-do="roll" id="troll">Roll</button>
   <button type="button" data-do="boost" id="tboost">Boost</button>
   <button type="button" data-do="brake" id="tbrake">Brake</button>
+  <button type="button" id="tfull" aria-label="Full screen"><i></i></button>
   <button type="button" data-do="pause" id="tpause" aria-label="Pause"><i></i><i></i></button>
 </div>
 
@@ -54,12 +61,19 @@
   <button type="button" id="stay">Play upright</button>
 </div>
 
+<div id="help" role="dialog" aria-label="Full screen">
+  <p>This browser does not let a web page fill the screen, but your home screen can:</p>
+  <ol><li>Open the browser's Share or menu button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Start the game from its new icon.</li></ol>
+  <button type="button" id="gotit">Got it</button>
+</div>
+
 <main id="panel">
   <h1 id="title">Comet Rangers</h1>
   <p id="lead">The outlaws are running. Chase them across the galaxy for as long as you can stay in one piece.</p>
   <p id="final"></p>
   <button id="go" type="button">Launch</button>
   <button id="soundbtn" type="button">Sound on</button>
+  <button id="fullbtn" type="button">Full screen</button>
   <span id="enter">or press Enter</span>
   <dl id="keys">
   </dl>
