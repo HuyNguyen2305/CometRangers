@@ -135,23 +135,49 @@
   const flip = points => points.map(([x, z]) => [-x, z]).reverse();
   const group = (...parts) => { const o = new T.Group(); o.add(...parts); return o; };
 
+  // The player's ship never goes fully dark, whatever the light does.
+  M.shipCream = mat('#fff0d0'); M.shipRed = mat('#ff4a30'); M.shipCream.emissive.set('#6b604c'); M.shipRed.emissive.set('#7a1c10');
   function rangerShip() {
     const w = [[0.6, -1.6], [5.2, 2.2], [5.2, 3.6], [0.6, 2.6]], stripe = [[3.4, 0.75], [4.3, 1.45], [4.3, 3.42], [3.4, 3.22]];
     const ship = group(
-      part(cyl(0.12, 1, 4.6, 6), M.cream, 0, 0, -2.9, -Math.PI / 2),
-      part(cyl(1, 0.85, 3.4, 6), M.cream, 0, 0, 1.1, -Math.PI / 2),
+      part(cyl(0.12, 1, 4.6, 6), M.shipCream, 0, 0, -2.9, -Math.PI / 2),
+      part(cyl(1, 0.85, 3.4, 6), M.shipCream, 0, 0, 1.1, -Math.PI / 2),
+      part(cyl(0.62, 0.62, 0.3, 6), M.thrust, 0, 0, 2.75, Math.PI / 2),
       part(new T.OctahedronGeometry(0.8), M.glass, 0, 0.62, -0.9),
-      wing(w, 0.3, M.red), wing(flip(w), 0.3, M.red), wing(stripe, 0.42, M.cream), wing(flip(stripe), 0.42, M.cream),
-      part(box(0.22, 1.9, 1.7), M.red, 0, 1.4, 2.1, -0.35));
-    ship.children[2].scale.set(0.8, 0.7, 1.9);
+      wing(w, 0.3, M.shipRed), wing(flip(w), 0.3, M.shipRed), wing(stripe, 0.42, M.shipCream), wing(flip(stripe), 0.42, M.shipCream),
+      part(box(0.22, 1.9, 1.7), M.shipRed, 0, 1.4, 2.1, -0.35));
+    ship.children[3].scale.set(0.8, 0.7, 1.9);
     ship.flames = [];
     for (const x of [-1.5, 1.5]) {
       ship.add(part(cyl(0.55, 0.7, 2.6, 6), M.steel, x, -0.1, 2, -Math.PI / 2), part(cyl(0.12, 0.12, 2.6, 4), M.steel, x * 3.4, -0.05, 1, Math.PI / 2));
       const f = part(new T.ConeGeometry(0.5, 1, 6), M.thrust, x, -0.1, 3.3, Math.PI / 2);
       f.geometry.translate(0, 0.5, 0); ship.add(f); ship.flames.push(f);
     }
+    ship.outline = addOutline(ship);
     return ship;
   }
+  // A light line with a dark line around it, always one screen pixel wide, so the ship shows on any background.
+  function addOutline(ship) {
+    ship.updateMatrixWorld(true);
+    const all = [], v = V();
+    ship.traverse(o => {
+      if (!o.isMesh || ship.flames.includes(o)) return;
+      const p = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).attributes.position;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); all.push(v.x, v.y, v.z); }
+    });
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(all, 3));
+    const lines = new T.Group();
+    for (const [width, color, back] of [[2, '#1c0a14', 0.004], [1, '#fffbe8', 0.002]]) for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]) {
+      const m = new T.Mesh(geo, new T.ShaderMaterial({
+        side: T.DoubleSide, uniforms: { size: post.uniforms.size, off: { value: new T.Vector2(x * width, y * width) }, color: { value: new T.Color(color) }, back: { value: back } },
+        vertexShader: 'uniform vec2 size, off; uniform float back; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.xy += off * 2. / size * gl_Position.w; gl_Position.z += back * gl_Position.w; }',
+        fragmentShader: 'uniform vec3 color; void main(){ gl_FragColor = vec4(color, 1.); }',
+      }));
+      lines.add(m);
+    }
+    ship.add(lines); return lines;
+  }
+
   function enemyShip(kind) {
     let s;
     if (kind === 'scout' || kind === 'drone') {
@@ -241,7 +267,7 @@
   const ship = new T.Group(), body = rangerShip();
   ship.add(body); scene.add(ship);
   const vel = V(), fwd = V(0, 0, -1), up = V(0, 1, 0), right = V(1, 0, 0);
-  const rocks = Array.from({ length: MAX_ROCKS }, (_, i) => ({ i, on: false, p: V(), q: new T.Quaternion(), spin: V(), r: 1, hp: 1, grow: 0 }));
+  const rocks = Array.from({ length: MAX_ROCKS }, (_, i) => ({ i, on: false, p: V(), q: new T.Quaternion(), spin: V(), r: 1, hp: 1, grow: 0, show: 1 }));
   let enemies = [], shots = [], missiles = [], bits = [], mines = [], boss = null;
   const drift = V();
   let mode = 'menu', D = difficulty(0), sector = 0;
@@ -293,7 +319,7 @@
     r.r = (big < 0.6 ? rnd(4, 11) : big < 0.93 ? rnd(11, 24) : rnd(28, 48)) * D.rockSize;
     // Keep a gap to every other asteroid. They all drift together, so the gap stays open.
     for (const o of rocks) if (o.on && o !== r && o.p.distanceToSquared(r.p) < (o.r + r.r + RULES.gap) ** 2) return;
-    r.hp = Math.ceil(r.r / 3); r.on = true; r.grow = first ? 1 : 0;
+    r.hp = Math.ceil(r.r / 3); r.on = true; r.show = 1; r.grow = first ? 1 : 0;
     r.spin.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(6 / (r.r + 4));
     r.q.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize();
   }
@@ -416,6 +442,7 @@
     const rel = tmp.subVectors(e.p, ship.position), ahead = Math.max(near, rel.dot(fwd));
     const side = rel.addScaledVector(fwd, -rel.dot(fwd)), most = ahead * Math.tan(frontAngle);
     if (side.length() > most) side.setLength(most);
+    const high = side.dot(up); if (high > most * 0.6) side.addScaledVector(up, most * 0.6 - high);      // the camera looks down a little, so there is less room above
     side.addScaledVector(fwd, ahead).add(ship.position);
     e.p.lerp(side, 1 - Math.exp(-dt * 14));
   }
@@ -690,14 +717,15 @@
       tmp2.copy(ship.position);
       m4.lookAt(tmp, tmp2, up); camera.quaternion.setFromRotationMatrix(m4);
       camera.translateX(wide ? -5.5 : 0); camera.translateY(wide ? 0 : -6);
-      body.visible = mode === 'menu';
+      body.visible = mode === 'menu'; body.outline.visible = false;
       camPos.set(0, 5, 17).applyQuaternion(ship.quaternion).add(ship.position); camQ.copy(ship.quaternion);
     } else {
+      body.outline.visible = true;
       const back = 25 + (S.boosting ? 5 : 0);
       S.camBack = S.camBack + (back - (S.camBack)) * (1 - Math.exp(-dt * 4));
       // The ship sits in the middle and glides towards the side it is turning to.
-      camera.position.set(-input.gx * 8, 2.4 - input.gy * 5, S.camBack).applyQuaternion(camQ).add(ship.position);
-      camera.quaternion.copy(camQ);
+      camera.position.set(-input.gx * 8, 6.6 - input.gy * 5, S.camBack).applyQuaternion(camQ).add(ship.position);
+      camera.quaternion.copy(camQ).multiply(q.setFromAxisAngle(tmp.set(1, 0, 0), -0.14));     // looks slightly down, so the tops of the wings show
       if (!calm && S.shake > 0.02) { camera.position.x += rnd(-1, 1) * S.shake; camera.position.y += rnd(-1, 1) * S.shake; }
     }
     const fov = baseFov + (calm || menu ? 0 : (S.boosting ? 9 : 0) + Math.sin(clamp(S.warp / 1.3, 0, 1) * Math.PI) * 45);
@@ -710,13 +738,22 @@
     body.flames.forEach(f => f.scale.set(1, flame * rnd(0.8, 1.2), 1));
 
     const n = [0, 0, 0];
-    for (const r of rocks) if (r.on) { const k = r.i % 3; rockMeshes[k].setMatrixAt(n[k]++, m4.compose(r.p, r.q, tmp.setScalar(r.r * r.grow))); }
+    const view = tmp2.subVectors(ship.position, c), reach = view.length(); view.normalize();
+    for (const r of rocks) if (r.on) {
+      // One that you have already passed must not block the view of the ship: it shrinks away.
+      const along = tmp.subVectors(r.p, c).dot(view), off = Math.sqrt(Math.max(0, tmp.lengthSq() - along * along));
+      const blocks = mode === 'play' && along - r.r * 0.6 < reach && tmp.subVectors(r.p, ship.position).dot(fwd) < r.r * 0.5 && off < r.r + 7 && along > -r.r;
+      r.show += ((blocks ? 0 : 1) - r.show) * 0.3;
+      if (r.show < 0.03) continue;
+      const k = r.i % 3; rockMeshes[k].setMatrixAt(n[k]++, m4.compose(r.p, r.q, tmp.setScalar(r.r * r.grow * r.show)));
+    }
     rockMeshes.forEach((m, k) => { m.count = n[k]; m.instanceMatrix.needsUpdate = true; });
 
     let i = 0;
     for (const s of shots.slice(0, 240)) {
+      if (s.foe && tmp.subVectors(s.p, ship.position).dot(fwd) < -5) continue;      // already missed you: do not let it cover the ship
       q.setFromUnitVectors(tmp.set(0, 0, -1), s.dir);
-      shotMesh.setMatrixAt(i, m4.compose(s.p, q, s.style ? tmp.set(4, 4, 0.36) : s.foe ? tmp.set(2.6, 2.6, 0.55) : ONE)); shotMesh.setColorAt(i++, col.set(s.foe ? (Math.floor(now / 60) % 2 ? s.style ? '#ffa21f' : '#ff3fc0' : '#ffffff') : '#aef8ff'));
+      shotMesh.setMatrixAt(i, m4.compose(s.p, q, s.style ? tmp.set(4, 4, 0.36) : s.foe ? tmp.set(2.6, 2.6, 0.55) : ONE)); shotMesh.setColorAt(i++, col.set(s.foe ? (Math.floor(now / 60) % 2 ? s.style ? '#ffa21f' : '#ff3fc0' : s.style ? '#ffdf9a' : '#ffa8e4') : '#aef8ff'));
     }
     for (const e of enemies) if (e.beam) {                 // sniper line, then the beam itself
       const b = e.beam, len = e.p.distanceTo(b.to) + 6, w = b.stage === 'fire' ? RULES.beam.width * 1.6 * (1 - b.t / RULES.beam.fire * 0.6) : b.stage === 'warn' ? 1.4 : 0.5;

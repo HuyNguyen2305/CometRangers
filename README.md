@@ -18,7 +18,7 @@ You are always flying forward. Steer so that outlaws drift into the dotted circl
 | Pause / mute | `P` / `M` | Pause button / sound button in the menu |
 | Start or restart | `Enter` | **Launch** |
 
-![Flying through an asteroid field just after beating a carrier](docs/chase.png)
+![Fighting an outlaw carrier in an asteroid field](docs/chase.png)
 
 ### Staying alive
 
