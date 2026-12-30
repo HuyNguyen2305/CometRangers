@@ -18,6 +18,7 @@ You are always flying forward. Steer so that outlaws drift into the dotted circl
 | Dodge roll | `E` | **Roll** |
 | Boost / brake | `K` / `L` | **Boost** / **Brake** |
 | Pause / mute | `P` / `M` | Pause button / sound button in the menu |
+| Full screen | `F`, or the button in the menus | **Full screen** in the menus |
 | Start or restart | `Enter` | **Launch** |
 
 ![Fighting an outlaw carrier in an asteroid field](docs/chase.png)
@@ -49,7 +50,7 @@ Every 2,500 points the ship gets faster, the asteroids get denser and the outlaw
 
 Hold it sideways. Touch anywhere on the left half and the joystick jumps to your thumb and follows it. The white ring on Roll and Boost shows how charged they are.
 
-Launching fills the whole screen where the browser allows it. The button beside Pause turns full screen on and off. If your browser doesn't offer it, as on many iPhones, choose **Add to Home Screen** from the Share menu and start the game from its icon.
+Launching covers the whole screen, and the **Full screen** button in the menus switches it. iPhone browsers don't allow this for web pages, so there choose **Add to Home Screen** from the Share menu and start the game from its icon.
 
 ![Phone controls: a small see-through joystick on the left, and four small buttons around Fire on the right](docs/phone.png)
 

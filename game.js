@@ -9,7 +9,7 @@
   // Keys, by physical position. The first one of each list is shown in the instructions.
   const KEYS = {
     up: ['KeyW', 'ArrowUp'], left: ['KeyA', 'ArrowLeft'], down: ['KeyS', 'ArrowDown'], right: ['KeyD', 'ArrowRight'],
-    laser: ['Space'], missile: ['KeyJ'], roll: ['KeyE'], boost: ['KeyK'], brake: ['KeyL'], pause: ['KeyP', 'Escape'], mute: ['KeyM'], start: ['Enter', 'NumpadEnter'],
+    laser: ['Space'], missile: ['KeyJ'], roll: ['KeyE'], boost: ['KeyK'], brake: ['KeyL'], pause: ['KeyP', 'Escape'], mute: ['KeyM'], full: ['KeyF'], start: ['Enter', 'NumpadEnter'],
   };
   const ACTION = Object.fromEntries(Object.entries(KEYS).flatMap(([action, codes]) => codes.map(c => [c, action])));
   const keyName = action => KEYS[action][0].replace(/^Key/, '');
@@ -954,6 +954,7 @@
     if (!action || e.ctrlKey || e.metaKey || e.altKey) return;
     if (touch && !matchMedia('(pointer: coarse)').matches) { touch = false; document.body.classList.remove('touch', 'turn'); resize(); }   // a laptop with a touch screen, back on the keyboard
     if (action === 'mute') { if (e.repeat) return; const off = sound.mute(); if (mode === 'play') pop(off ? 'Sound off' : 'Sound on'); return; }
+    if (action === 'full') { if (!e.repeat) switchFull(); return; }
     if (mode !== 'play') {
       if (action === 'start' || (action === 'pause' && mode === 'pause')) { e.preventDefault(); if (!e.repeat) launch(); }
       else if (action === 'laser') e.preventDefault();       // still holding fire when the ship is lost must not restart
@@ -1019,30 +1020,44 @@
     const b = pressed.get(e.pointerId);
     if (b) { pressed.delete(e.pointerId); b.classList.remove('down'); held.delete(b.dataset.do); keysChanged(); }
   });
-  // Full screen. Launching on a phone asks for it, and the buttons switch it on and off.
-  // iPhones may not offer it to web pages; there the game can be added to the home screen, which opens it without browser bars.
+  // Full screen. The corner button and the F key switch it; launching on a phone asks for it too.
+  // iPhone browsers keep it from web pages. There, the game added to the home screen opens without browser bars.
   const page = document.documentElement, askFull = page.requestFullscreen || page.webkitRequestFullscreen;
-  const canFull = !!askFull && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const fullNow = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const fromHome = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-  let wantFull = true;
+  const fromHome = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (touch && matchMedia('(display-mode: fullscreen)').matches);
+  let wantFull = true, leaving = false;
   async function goFull() {
+    if (!askFull || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return false;
     try { await askFull.call(page, { navigationUI: 'hide' }); } catch { return false; }
-    try { await screen.orientation.lock('landscape'); } catch { /* the phone keeps its own rotation */ }
+    for (let i = 0; i < 10 && !fullNow(); i++) await new Promise(done => setTimeout(done, 100));      // some browsers accept and then do nothing
+    if (!fullNow()) return false;
+    if (touch) try { await screen.orientation.lock('landscape'); } catch { /* the phone keeps its own rotation */ }
     return true;
   }
-  function goWide() { if (touch && wantFull && canFull && !fullNow() && !fromHome) goFull(); }
+  function goWide() { if (touch && wantFull && !fullNow() && !fromHome) goFull(); }
   async function switchFull() {
-    if (fullNow()) { wantFull = false; (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (fromHome) return;
+    if (fullNow()) { wantFull = false; leaving = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     wantFull = true;
-    if (!canFull || !await goFull()) { pause(); document.body.classList.add('help'); }
+    if (!await goFull()) { pause(); fullHelp(); }
   }
-  function fullLabel() { document.body.classList.toggle('full', fullNow()); $('fullbtn').textContent = fullNow() ? 'Exit full screen' : 'Full screen'; resize(); }
-  for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, fullLabel);
-  if (fromHome && !fullNow()) document.body.classList.add('fromhome');
-  $('fullbtn').addEventListener('click', switchFull);
-  // Lifting the finger, not pressing down, is what browsers accept as a request for full screen.
-  $('tfull').addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') switchFull(); });
+  function fullHelp() {
+    const iphone = /iPhone|iPod/.test(navigator.userAgent), inside = window.top !== window;
+    const [lead, steps] = inside ? ['The game is inside another page here, which keeps it from covering the screen.', ['Open huynguyen2305.github.io/CometRangers', 'Press Full screen there.']]
+      : iphone ? ['iPhone browsers do not let a web page cover their bars. The home screen can:', ['Tap the Share button.', 'Choose Add to Home Screen.', 'Start the game from its new icon.']]
+      : touch ? ['This browser does not let the game cover the screen.', ['Open this page in Chrome.', 'Tap Full screen there.']]
+      : ['This browser did not let the game cover the screen. Its own shortcut can:', ['Windows or Linux: press F11.', 'Mac: press Control, Command and F.']];
+    $('helplead').textContent = lead; $('helpsteps').replaceChildren(...steps.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+    document.body.classList.add('help');
+  }
+  function fullChanged() {
+    const on = fullNow(); document.body.classList.toggle('full', on); $('fulltext').textContent = on ? 'Exit full screen' : 'Full screen';
+    if (!on && !leaving) pause();                            // Esc or the phone's back gesture: stop, rather than fly on in a changed window
+    leaving = false; resize();
+  }
+  for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, fullChanged);
+  if (fromHome) document.body.classList.add('fromhome');
+  $('fullbtn').addEventListener('click', () => { $('fullbtn').blur(); switchFull(); });
   $('gotit').addEventListener('click', () => document.body.classList.remove('help'));
   const upright = matchMedia('(orientation: portrait)');
   let uprightOk = false;
@@ -1065,7 +1080,7 @@
 
   $('keys').replaceChildren(...[
     [['up', 'left', 'down', 'right'].map(keyName).join(' '), 'glide up, left, down, right'], [`Hold ${keyName('laser')}`, 'lasers, aimed for you'], [keyName('missile'), 'homing missile'],
-    [keyName('roll'), 'dodge roll'], [`${keyName('boost')} / ${keyName('brake')}`, 'boost, brake'], [`${keyName('pause')} / ${keyName('mute')}`, 'pause, mute'],
+    [keyName('roll'), 'dodge roll'], [`${keyName('boost')} / ${keyName('brake')}`, 'boost, brake'], [`${keyName('pause')} / ${keyName('mute')}`, 'pause, mute'], [keyName('full'), 'full screen'],
   ].map(row => { const d = document.createElement('div'); row.forEach((t, i) => d.append(Object.assign(document.createElement(i ? 'dd' : 'dt'), { textContent: t }))); return d; }));
 
   let last = 0;
