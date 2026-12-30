@@ -1,0 +1,78 @@
+:root{color-scheme:dark;--cream:#ffe9c4;--red:#ff4b2e;--mint:#7df5c4;--gold:#ffb52e;--dark:#2a0f1c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#2a0f1c;color:var(--cream);font:22px/1.2 "Jersey 10",ui-monospace,monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+#marks{pointer-events:none}
+body.play,body.play *{cursor:none}
+#enter{margin-left:14px;color:var(--mint)}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 22vmin 6vmin var(--red)}
+
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:2px 2px 0 #0009}
+#score{position:absolute;left:20px;top:12px;display:flex;align-items:baseline;gap:14px}
+#points{font:56px/1 "Jersey 25","Jersey 10",monospace}
+#chain{font-size:32px;color:var(--gold)}
+#right{position:absolute;right:20px;top:16px;display:grid;justify-items:end;font-size:26px}
+#right b{color:var(--gold);font-weight:400}
+#bars{position:absolute;left:20px;bottom:18px;display:grid;gap:6px;width:min(290px,44vw)}
+#bars div{display:grid;grid-template-columns:72px 1fr;align-items:center}
+#bars i{height:14px;background:#0007;border:2px solid var(--cream)}
+#bars i b{display:block;height:100%;width:100%;transform-origin:0 50%}
+#roll{background:var(--mint)}#heat{background:var(--red)}#boost{background:var(--gold)}
+#hud .hot{animation:blink .2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+#ammo{position:absolute;right:20px;bottom:18px;display:grid;justify-items:end;gap:4px}
+#missiles{display:flex;gap:5px;min-height:26px}
+#missiles .off{opacity:.25}
+#shields{display:flex;gap:6px}#shields i{flex:1;height:18px!important;background:var(--mint)!important;border:0!important}#shields .off{opacity:.22}
+#boss{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(420px,40vw);text-align:center;font-size:26px}#boss[hidden]{display:none}#boss i{display:block;height:16px;background:#0007;border:2px solid var(--cream)}#boss i b{display:block;height:100%;background:var(--red);transform-origin:0 50%}
+#missiles i{width:9px;height:26px;background:var(--gold);clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%)}
+#pops{position:absolute;left:0;right:0;top:58%;display:grid;justify-items:center;font-size:26px;color:var(--gold)}
+#banner{position:absolute;left:0;right:0;top:20%;text-align:center;font:clamp(38px,7vw,68px)/1 "Jersey 25","Jersey 10",monospace}
+body:not(.play):not(.pause) #hud{display:none}
+
+#panel{position:fixed;left:clamp(18px,6vw,90px);top:50%;transform:translateY(-50%);width:min(400px,calc(100vw - 36px));max-height:100%;overflow-y:auto;text-shadow:2px 2px 0 #0009;padding:12px 0}
+body.play #panel{display:none}
+h1{margin:0 0 10px;font:clamp(56px,9vw,92px)/.82 "Jersey 25","Jersey 10",monospace;font-weight:400}
+#panel p{margin:0 0 14px;max-width:36ch}
+#final{font-size:30px;color:var(--gold)}#final:empty{display:none}
+#go{font:38px/1 "Jersey 25","Jersey 10",monospace;color:#2a0600;background:var(--red);border:0;padding:10px 34px 12px;min-height:60px;cursor:pointer;box-shadow:inset -5px -5px 0 #b8250f,inset 5px 5px 0 #ff8a6b}
+#go:hover{background:#ff6446}#go:active{box-shadow:inset 5px 5px 0 #b8250f}
+:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+#keys{margin:18px 0 10px;display:grid;gap:1px}
+#keys div{display:grid;grid-template-columns:150px 1fr}
+dt{color:var(--mint)}dd{margin:0}
+#table{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--gold)}
+#table:not(:empty)::before{content:"Your best runs";width:100%;color:var(--cream)}
+
+/* Touch screens */
+#touch,#turn,#thumbs,#soundbtn{display:none}
+.touch,.touch *{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.touch.play #touch{display:block}
+.touch #thumbs{display:block}.touch :is(#keys,#enter,#ammo){display:none}
+.touch #soundbtn{display:inline-block;vertical-align:top;margin-left:10px;font:inherit;color:var(--cream);background:#0007;border:2px solid var(--cream);min-height:60px;padding:0 16px}
+.touch #bars{top:66px;bottom:auto;width:150px}.touch #bars div:nth-child(n+3){display:none}
+.touch #bars div{grid-template-columns:60px 1fr}
+.touch.pause #hud{display:none}
+.touch #thumbs{padding-top:14px}
+.touch #right{right:84px}
+#stickarea{position:fixed;left:0;top:25%;bottom:0;width:45%;touch-action:none}
+#stick{position:fixed;left:104px;top:calc(100% - 104px);width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#2a0f1c66;border:3px solid #ffe9c4aa;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--cream);opacity:.9}
+#touch button{position:fixed;right:calc(var(--x)*1px - var(--s)*.5px);bottom:calc(var(--y)*1px - var(--s)*.5px);width:calc(var(--s)*1px);height:calc(var(--s)*1px);border-radius:50%;border:3px solid #2a0600;padding:0;font:20px/1 "Jersey 10",monospace;color:#2a0600;touch-action:none;opacity:.88}
+#touch button.down{opacity:1;filter:brightness(1.25);transform:scale(.94)}
+#tfire{--x:88;--y:86;--s:124;background:var(--red);font-size:36px!important}
+#tmissile{--x:206;--y:58;--s:70;background:var(--gold)}
+#troll{--x:178;--y:150;--s:74;--v:1;background:conic-gradient(var(--mint) calc(var(--v)*360deg),#4a6a60 0)}
+#tboost{--x:88;--y:194;--s:70;--v:1;background:linear-gradient(to top,#ffd27a calc(var(--v)*100%),#7a6238 0)}
+#tbrake{--x:264;--y:136;--s:62;background:#d9cbd2}
+#tmissile.empty{filter:grayscale(1) brightness(.7)}
+#tcount{position:absolute;right:-4px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--cream);font-weight:400;line-height:26px}
+#touch #tpause{right:14px;top:12px;bottom:auto;width:52px;height:52px;border-radius:0;background:#0007;border:2px solid var(--cream)}
+#tpause i{display:inline-block;width:7px;height:20px;margin:0 3px;background:var(--cream);pointer-events:none}
+.turn #turn{display:grid;position:fixed;inset:0;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#2a0f1cf2;font-size:28px;z-index:2}
+#turn i{width:110px;height:60px;border:5px solid var(--cream);border-radius:10px;border-right-width:14px}
+#turn p{margin:0;max-width:16ch}
+#stay{font:inherit;font-size:24px;min-height:52px;padding:0 20px;color:var(--cream);background:none;border:2px solid var(--cream)}
+@media(orientation:portrait){#tmissile{--x:184;--y:52}#tbrake{--x:88;--y:272}.touch #boss{top:140px;width:60vw}.touch #banner{top:26%}}
+@media(max-width:600px){#points{font-size:42px}#right{font-size:22px}#panel{width:calc(100vw - 36px)}}
+@media(max-height:620px){#keys{font-size:18px}h1{font-size:56px}#keys{margin:10px 0 6px}#panel p{margin-bottom:8px}}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Comet Rangers</title>
+<meta name="claude:search" content="Comet Rangers is an endless 3D space shooter in a chunky, pixelated retro style. On a computer or a phone, the player flies a ranger ship through asteroid fields, chases outlaw spacecraft, fires auto-targeting lasers and homing missiles, dodges boss attacks, and tries to beat their best score as the galaxy gets faster and deadlier. Similar to classic arcade space combat games.">
+<meta name="description" content="Endless retro 3D space chase. Plays in the browser, no login.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+25&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="menu">
+<canvas id="view"></canvas>
+<canvas id="marks" aria-hidden="true"></canvas>
+<div id="flash"></div>
+
+<div id="hud">
+  <div id="score"><b id="points">0</b><span id="chain"></span></div>
+  <div id="right"><span>Best <b id="best">0</b></span><span>Threat <b id="threat">1</b></span></div>
+  <div id="bars">
+    <div><span>Shields</span><b id="shields"></b></div>
+    <div><span>Heat</span><i><b id="heat"></b></i></div>
+    <div><span>Roll</span><i><b id="roll"></b></i></div>
+    <div><span>Boost</span><i><b id="boost"></b></i></div>
+  </div>
+  <div id="boss" hidden><span id="bossname"></span><i><b id="bosshp"></b></i></div>
+  <div id="ammo"><span>Missiles</span><b id="missiles"></b></div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="banner" aria-live="polite"></div>
+</div>
+
+<div id="touch">
+  <div id="stickarea"></div>
+  <div id="stick"><i id="knob"></i></div>
+  <button type="button" data-do="laser" id="tfire">Fire</button>
+  <button type="button" data-do="missile" id="tmissile">Missile<b id="tcount">1</b></button>
+  <button type="button" data-do="roll" id="troll">Roll</button>
+  <button type="button" data-do="boost" id="tboost">Boost</button>
+  <button type="button" data-do="brake" id="tbrake">Brake</button>
+  <button type="button" data-do="pause" id="tpause" aria-label="Pause"><i></i><i></i></button>
+</div>
+
+<div id="turn">
+  <i></i>
+  <p>Turn your phone sideways for the best view.</p>
+  <button type="button" id="stay">Play upright</button>
+</div>
+
+<main id="panel">
+  <h1 id="title">Comet Rangers</h1>
+  <p id="lead">The outlaws are running. Chase them across the galaxy for as long as you can stay in one piece.</p>
+  <p id="final"></p>
+  <button id="go" type="button">Launch</button>
+  <button id="soundbtn" type="button">Sound on</button>
+  <span id="enter">or press Enter</span>
+  <dl id="keys">
+  </dl>
+  <p id="thumbs">Left thumb steers. Right thumb fires, and the lasers aim for you.</p>
+  <ol id="table" aria-label="Your best runs"></ol>
+</main>
+
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
