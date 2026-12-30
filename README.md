@@ -2,6 +2,8 @@
 
 An endless retro 3D space shooter that runs in your browser. Chase outlaws through asteroid fields, take down mini-bosses, and see how high you can score before the galaxy gets too fast and too deadly. No login, no install.
 
+**[Play it now](https://huynguyen2305.github.io/CometRangers/)** on a computer or a phone.
+
 ![Title screen with the ranger ship flying past a ringed planet](docs/title.png)
 
 ## How to play
