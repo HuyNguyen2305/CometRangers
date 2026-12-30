@@ -938,7 +938,7 @@
 
   // ---------------------------------------------------------------- Touch: joystick on the left, buttons on the right
   let stickFinger = null, sx = 0, sy = 0, shownAt = 0;
-  const REACH = 52, pressed = new Map();                    // finger id -> button
+  const REACH = 34, pressed = new Map();                    // finger id -> button
   function useTouch() { if (!touch) { touch = true; resize(); } document.body.classList.add('touch'); }
   if (touch) useTouch();
   addEventListener('touchstart', e => { useTouch(); if (mode === 'play') e.preventDefault(); }, { passive: false });
@@ -947,7 +947,10 @@
 
   function moveStick(x, y) {
     let dx = (x - sx) / REACH, dy = (y - sy) / REACH; const len = Math.hypot(dx, dy);
-    if (len > 1) { dx /= len; dy /= len; }
+    if (len > 1) {                                           // the joystick follows a thumb that slides past its edge
+      dx /= len; dy /= len; sx = x - dx * REACH; sy = y - dy * REACH;
+      $('stick').style.left = `${sx}px`; $('stick').style.top = `${sy}px`;
+    }
     $('knob').style.transform = `translate(${dx * REACH}px, ${dy * REACH}px)`;
     const push = Math.min(1, len) < 0.14 ? 0 : 1;            // small dead spot in the middle
     input.stick.set(dx * push, -dy * push, 0); keysChanged();
@@ -962,7 +965,7 @@
     if (mode !== 'play' || stickFinger !== null || e.pointerType === 'mouse') return;
     stickFinger = e.pointerId; $('stickarea').setPointerCapture(e.pointerId);
     // The joystick appears under the thumb, wherever it lands.
-    sx = Math.max(e.clientX, 62); sy = Math.min(e.clientY, innerHeight - 62);
+    sx = Math.max(e.clientX, 44); sy = Math.min(e.clientY, innerHeight - 44);
     $('stick').style.left = `${sx}px`; $('stick').style.top = `${sy}px`; moveStick(e.clientX, e.clientY);
   });
   $('stickarea').addEventListener('pointermove', e => { if (e.pointerId === stickFinger) moveStick(e.clientX, e.clientY); });

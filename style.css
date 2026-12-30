@@ -54,25 +54,30 @@ dt{color:var(--mint)}dd{margin:0}
 .touch #bars div{grid-template-columns:60px 1fr}
 .touch.pause #hud{display:none}
 .touch #thumbs{padding-top:14px}
-.touch #right{right:84px}
-#stickarea{position:fixed;left:0;top:25%;bottom:0;width:45%;touch-action:none}
-#stick{position:fixed;left:104px;top:calc(100% - 104px);width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#2a0f1c66;border:3px solid #ffe9c4aa;pointer-events:none}
-#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--cream);opacity:.9}
-#touch button{position:fixed;right:calc(var(--x)*1px - var(--s)*.5px);bottom:calc(var(--y)*1px - var(--s)*.5px);width:calc(var(--s)*1px);height:calc(var(--s)*1px);border-radius:50%;border:3px solid #2a0600;padding:0;font:20px/1 "Jersey 10",monospace;color:#2a0600;touch-action:none;opacity:.88}
-#touch button.down{opacity:1;filter:brightness(1.25);transform:scale(.94)}
-#tfire{--x:88;--y:86;--s:124;background:var(--red);font-size:36px!important}
-#tmissile{--x:206;--y:58;--s:70;background:var(--gold)}
-#troll{--x:178;--y:150;--s:74;--v:1;background:conic-gradient(var(--mint) calc(var(--v)*360deg),#4a6a60 0)}
-#tboost{--x:88;--y:194;--s:70;--v:1;background:linear-gradient(to top,#ffd27a calc(var(--v)*100%),#7a6238 0)}
-#tbrake{--x:264;--y:136;--s:62;background:#d9cbd2}
-#tmissile.empty{filter:grayscale(1) brightness(.7)}
-#tcount{position:absolute;right:-4px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--cream);font-weight:400;line-height:26px}
-#touch #tpause{right:14px;top:12px;bottom:auto;width:52px;height:52px;border-radius:0;background:#0007;border:2px solid var(--cream)}
-#tpause i{display:inline-block;width:7px;height:20px;margin:0 3px;background:var(--cream);pointer-events:none}
+.touch #right{right:68px}
+#stickarea{position:fixed;left:0;top:22%;bottom:0;width:50%;touch-action:none}
+/* One neutral, see-through look for every touch control. */
+#stick,#touch button{background:#ffffff1f;border:2px solid #ffffff80;color:#fff;text-shadow:0 1px 2px #000c}
+#stick{position:fixed;left:92px;top:calc(100% - 84px);width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#ffffff80}
+#touch button{position:fixed;right:calc(var(--x)*1px - var(--s)*.5px);bottom:calc(var(--y)*1px - var(--s)*.5px);width:calc(var(--s)*1px);height:calc(var(--s)*1px);border-radius:50%;padding:0;font:16px/1 "Jersey 10",monospace;touch-action:none}
+#touch button::after{content:"";position:absolute;inset:-5px;border-radius:50%}          /* a slightly larger touch target than you can see */
+#touch button.down{background:#ffffff59}
+#tfire{--x:78;--y:80;--s:78;font-size:25px!important}
+#tmissile{--x:142;--y:47;--s:48}
+#tbrake{--x:145;--y:106;--s:48}
+#troll{--x:104;--y:147;--s:48}
+#tboost{--x:45;--y:144;--s:48}
+#troll,#tboost{--v:1}
+#troll::before,#tboost::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(#fff calc(var(--v)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,#0000 calc(100% - 3px),#000 calc(100% - 2px))}
+#tmissile.empty{opacity:.45}
+#tcount{display:block;font-weight:400;font-size:15px;margin-top:1px}
+#touch #tpause{right:14px;top:12px;bottom:auto;width:40px;height:40px;border-radius:50%}
+#tpause i{display:inline-block;width:4px;height:14px;margin:0 2px;background:#fff;pointer-events:none}
 .turn #turn{display:grid;position:fixed;inset:0;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#2a0f1cf2;font-size:28px;z-index:2}
 #turn i{width:110px;height:60px;border:5px solid var(--cream);border-radius:10px;border-right-width:14px}
 #turn p{margin:0;max-width:16ch}
 #stay{font:inherit;font-size:24px;min-height:52px;padding:0 20px;color:var(--cream);background:none;border:2px solid var(--cream)}
-@media(orientation:portrait){#tmissile{--x:184;--y:52}#tbrake{--x:88;--y:272}.touch #boss{top:140px;width:60vw}.touch #banner{top:26%}}
+@media(orientation:portrait){.touch #boss{top:140px;width:60vw}.touch #banner{top:26%}}
 @media(max-width:600px){#points{font-size:42px}#right{font-size:22px}#panel{width:calc(100vw - 36px)}}
 @media(max-height:620px){#keys{font-size:18px}h1{font-size:56px}#keys{margin:10px 0 6px}#panel p{margin-bottom:8px}}

@@ -45,9 +45,9 @@ Every 2,500 points the ship gets faster, the asteroids get denser and the outlaw
 
 ### On a phone
 
-Hold it sideways. The joystick appears wherever your left thumb lands.
+Hold it sideways. Touch anywhere on the left half and the joystick jumps to your thumb and follows it. The white ring on Roll and Boost shows how charged they are.
 
-![Phone controls: joystick on the left, fire button and smaller buttons on the right](docs/phone.png)
+![Phone controls: a small see-through joystick on the left, and four small buttons around Fire on the right](docs/phone.png)
 
 ## How to run it
 
